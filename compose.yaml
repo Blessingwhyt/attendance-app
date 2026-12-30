@@ -1,0 +1,34 @@
+services:
+  web:
+    build: .
+    container_name: attendance-app
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db
+      DB_NAME: attendance
+      DB_USER: admin
+      DB_PASSWORD: attendance123
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    container_name: attendance-database
+    environment:
+      POSTGRES_DB: attendance
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: attendance123
+    volumes:
+      - attendance_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d attendance"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  attendance_data:
